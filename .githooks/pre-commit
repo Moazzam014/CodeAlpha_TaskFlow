@@ -1,0 +1,7 @@
+#!/bin/sh
+for role in AUTHOR COMMITTER; do
+ case "$(git var GIT_${role}_IDENT)" in
+ *" <281238463+Moazzam014@users.noreply.github.com> "*) ;;
+ *) echo "Use repository noreply identity"; exit 1 ;;
+ esac
+done

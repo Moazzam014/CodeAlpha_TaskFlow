@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  TODO
+  PROGRESS
+  REVIEW
+  DONE
+}
+
+enum Priority {
+  Low
+  Medium
+  High
+  Urgent
+}
+
+model User {
+  id          String              @id @default(cuid())
+  username    String              @unique
+  email       String              @unique
+  password    String
+  name        String
+  sessions    Session[]
+  owned       Project[]
+  memberships ProjectMember[]
+  invitations ProjectInvitation[]
+  created     Task[]              @relation("created")
+  assigned    Task[]              @relation("assigned")
+  comments    Comment[]
+  alerts      Notification[]
+}
+
+model Session {
+  id      String   @id
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+  expires DateTime
+
+  @@index([expires])
+}
+
+model Project {
+  id          String              @id @default(cuid())
+  name        String
+  description String
+  createdAt   DateTime            @default(now())
+  archived    Boolean             @default(false)
+  ownerId     String
+  owner       User                @relation(fields: [ownerId], references: [id])
+  members     ProjectMember[]
+  invitations ProjectInvitation[]
+  tasks       Task[]
+  activity    Activity[]
+  alerts      Notification[]
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  project   Project @relation(fields: [projectId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectInvitation {
+  id        String  @id @default(cuid())
+  projectId String
+  userId    String
+  project   Project @relation(fields: [projectId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Task {
+  id          String         @id @default(cuid())
+  projectId   String
+  project     Project        @relation(fields: [projectId], references: [id])
+  title       String
+  description String
+  status      Status         @default(TODO)
+  priority    Priority       @default(Medium)
+  due         String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  completedAt DateTime?
+  creatorId   String
+  creator     User           @relation("created", fields: [creatorId], references: [id])
+  assigneeId  String?
+  assignee    User?          @relation("assigned", fields: [assigneeId], references: [id])
+  comments    Comment[]
+  alerts      Notification[]
+  embedding   TaskEmbedding?
+
+  @@index([projectId, status])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model TaskEmbedding {
+  taskId    String   @id
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  vector    Json
+  model     String
+  dimension Int
+  hash      String
+  indexedAt DateTime @default(now())
+}
