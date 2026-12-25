@@ -4,6 +4,10 @@ Moazzam Jamil Ainarkar · CodeAlpha Full Stack Development Internship · Task 3,
 
 TaskFlow is a local collaborative workspace. Register separate users, create a group project and invite teammates by username. Assign cards, drag between four columns or use the status selector, discuss work and follow notifications. Overview reports active projects and the signed-in user's workload. My Tasks links directly to cards. The database starts empty.
 
+## CodeAlpha Task 3
+
+The project management assignment covers authenticated group projects, boards, task assignment and task discussions. Owners invite registered users and manage membership. Members can assign tasks to teammates, move cards through To Do, In Progress, In Review and Done, and comment on each card. The Express backend checks project access on every protected operation. Passwords are hashed with bcrypt and an HTTP-only cookie identifies the server-side session.
+
 ## Run on Windows
 
 Use Node.js 24 and npm. From the repository root in PowerShell run the following on first setup.
@@ -23,6 +27,12 @@ Setup creates a private .env with a random session secret, generates Prisma Clie
 React, React Router, Lucide and custom CSS render data returned by Express. Prisma and SQLite persist accounts, sessions, projects, invitations, membership, assignments, comments, activity, alerts and embeddings. Zod validates writes. Socket.IO delivers invalidations after commit, then clients fetch authorized records. This implements the CodeAlpha real-time bonus.
 
 For semantic search run local Ollama on port 11434 with nomic-embed-text and qwen2.5:3b available. Use `ollama list` to check installed models. No remote inference or automatic model downloads. Try “my high priority unfinished tasks”, “which tasks are overdue?” or “find discussions about authentication”. Use @username for a named assignee. Model answers are extractive and may fall back to source cards.
+
+The assistant filters records by current project membership before retrieval. Counts and deadlines come from the full authorized task set. For semantic questions, keyword matches and cosine similarity rank task and comment text using embeddings stored in SQLite. The server checks the selected sentence against its source and rechecks access before returning results.
+
+## Verification
+
+On 25 December 2026, all 16 automated tests passed, along with lint, the frontend build, a three-account Edge workflow and live Ollama checks using 768-dimensional embeddings. The [test report](docs/TEST_REPORT.md) details WebSocket delivery, membership revocation, cross-project isolation and fallback behavior.
 
 ## Commands
 
